@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김포빨래방 공지게시판</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.10);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1a18;
+      --text2: #6b6b65;
+      --text3: #9a9a92;
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #E1F5EE;
+      --green-mid: #5DCAA5;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── 상단 헤더 ── */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .site-header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .site-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; }
+    .logo-text { font-size: 16px; font-weight: 700; color: var(--text); }
+    .logo-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; }
+
+    /* 언어 토글 */
+    .lang-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .lang-lbl { font-size: 12px; font-weight: 500; color: var(--text3); transition: color .2s; }
+    .lang-lbl.on { color: var(--green-dark); }
+    .sw { position: relative; width: 32px; height: 18px; }
+    .sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .sw-track {
+      position: absolute; inset: 0;
+      background: var(--border2);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .sw-track::before {
+      content: '';
+      position: absolute;
+      width: 12px; height: 12px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+    }
+    .sw input:checked ~ .sw-track { background: var(--green); }
+    .sw input:checked ~ .sw-track::before { transform: translateX(14px); }
+
+    /* 관리자 버튼 */
+    .admin-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-family: inherit;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .admin-btn:hover { background: var(--surface2); }
+    .admin-btn.active { background: var(--green-light); border-color: var(--green-mid); color: var(--green-dark); }
+    .admin-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    /* ── 메인 컨텐츠 ── */
+    .main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+
+    /* 알림바 */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-light);
+      border: 1px solid var(--green-mid);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--green-dark);
+    }
+    .notice-bar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; flex-shrink: 0; }
+    .new-post-btn {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .new-post-btn:hover { background: var(--green-dark); }
+    .new-post-btn svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2.5; }
+
+    /* 게시글 목록 */
+    .post-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+    .post-card:hover { border-color: var(--border2); }
+    .post-card.open { border-color: var(--green-mid); }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-notice { background: #FAECE7; color: #993C1D; }
+    .badge-info   { background: #E6F1FB; color: #185FA5; }
+    .badge-how    { background: #EAF3DE; color: #3B6D11; }
+
+    .post-title-wrap { flex: 1; min-width: 0; }
+    .post-title { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .post-date  { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    .post-actions { display: flex; gap: 5px; }
+    .act-btn {
+      display: flex; align-items: center; gap: 3px;
+      font-size: 11px; font-family: inherit;
+      padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border2);
+      background: transparent; color: var(--text2); cursor: pointer;
+    }
+    .act-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .act-btn:hover { background: var(--surface2); }
+    .act-btn.del:hover { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+
+    .chevron {
+      flex-shrink: 0;
+      width: 16px; height: 16px;
+      fill: none; stroke: var(--text3); stroke-width: 2;
+      transition: transform .2s;
+    }
+    .post-card.open .chevron { transform: rotate(180deg); }
+
+    .post-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 16px;
+    }
+    .post-card.open .post-body { display: block; }
+
+    .body-ko { font-size: 14px; color: var(--text); line-height: 1.8; white-space: pre-wrap; }
+    .body-en {
+      font-size: 13px; color: var(--text2); line-height: 1.8;
+      white-space: pre-wrap;
+      margin-top: 12px; padding-top: 12px;
+      border-top: 1px dashed var(--border2);
+    }
+    .en-label {
+      display: inline-block;
+      font-size: 10px; font-weight: 700;
+      background: var(--surface2); color: var(--text3);
+      padding: 1px 6px; border-radius: 4px;
+      margin-bottom: 6px; letter-spacing: .5px;
+    }
+    .no-trans { font-size: 12px; color: var(--text3); font-style: italic; }
+
+    .highlight-box {
+      background: var(--green-light);
+      border-left: 3px solid var(--green);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 14px; font-weight: 700; color: var(--green-dark);
+    }
+    .highlight-box.en-hl { font-weight: 500; color: var(--green-dark); font-size: 13px; margin-top: 8px; }
+
+    /* ── 모달 공통 ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      width: 100%; max-width: 380px;
+      border: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; line-height: 1.6; }
+    .modal input[type=password],
+    .modal input[type=text] {
+      width: 100%; padding: 9px 12px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-size: 14px; font-family: inherit;
+      background: var(--bg); color: var(--text);
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--green); }
+    .modal-err { font-size: 12px; color: #A32D2D; min-height: 16px; margin-bottom: 8px; }
+    .modal-btns { display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1; padding: 9px;
+      border-radius: var(--radius-sm);
+      background: var(--green); color: #fff;
+      border: none; font-size: 14px; font-family: inherit; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border2);
+      background: transparent;
+      font-size: 14px; font-family: inherit; color: var(--text2);
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface2); }
+
+    /* ── 작성/수정 패널 ── */
+    .write-panel {
+      background: var(--surface);
+      border: 1px solid var(--green-mid);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 12px;
+    }
+    .write-panel label {
+      display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px;
+    }
+    .write-panel .row { margin-bottom: 10px; }
+    .write-panel .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .write-panel input[type=text],
+    .write-panel textarea,
+    .write-panel select {
+      width: 100%; padding: 8px 11px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-family: inherit;
+      background: var(--bg); color: var(--text);
+      outline: none;
+    }
+    .write-panel input:focus,
+    .write-panel textarea:focus,
+    .write-panel select:focus { border-color: var(--green); }
+    .write-panel textarea { height: 90px; resize: vertical; }
+    .write-panel .hint { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+    .write-panel .hint.ok { color: var(--green-dark); }
+    .write-panel .hint a { color: var(--green); }
+    .panel-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem;
+      color: var(--text3); font-size: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .logo-sub { display: none; }
+      .post-head { padding: 12px; }
+      .write-panel .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M4 6h16v12H4z" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">김포빨래방</div>
+        <div class="logo-sub">공지게시판</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <label class="lang-toggle" title="영어 번역 보기">
+        <span class="lang-lbl" id="lbl-ko">한</span>
+        <div class="sw">
+          <input type="checkbox" id="lang-chk" onchange="onLangToggle(this.checked)">
+          <span class="sw-track"></span>
+        </div>
+        <span class="lang-lbl" id="lbl-en">EN</span>
+      </label>
+      <button class="admin-btn" id="admin-btn" onclick="onAdminClick()">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span id="admin-btn-text">관리자</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div id="notice-bar-area"></div>
+  <div id="write-area"></div>
+  <div class="post-list" id="post-list">
+    <div class="empty-state">게시글을 불러오는 중...</div>
+  </div>
+</main>
+
+<!-- 로그인 모달 -->
+<div class="modal-overlay" id="login-modal" style="display:none;" onclick="if(event.target===this)closeLogin()">
+  <div class="modal">
+    <div class="modal-title">🔐 관리자 로그인</div>
+    <div class="modal-sub">관리자 비밀번호를 입력해 주세요.</div>
+    <input type="password" id="pw-input" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="modal-err" id="pw-err"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeLogin()">취소</button>
+      <button class="btn-primary" onclick="doLogin()">로그인</button>
+    </div>
+  </div>
+</div>
+
+<!-- DeepL 키 모달 -->
+<div class="modal-overlay" id="apikey-modal" style="display:none;" onclick="if(event.target===this)closeApiKey()">
+  <div class="modal">
+    <div class="modal-title">🔑 DeepL API 키 설정</div>
+    <div class="modal-sub">
+      글 등록·수정 시 자동으로 영어 번역이 저장됩니다.<br>한 번만 입력하면 이후엔 자동 적용됩니다.<br><br>
+      무료 키 발급: <a href="https://www.deepl.com/pro-api" target="_blank" style="color:var(--green);">deepl.com/pro-api →</a><br>
+      <span style="font-size:12px;color:var(--text3);">※ 무료 키는 끝이 <strong>:fx</strong> 로 끝납니다.</span>
+    </div>
+    <input type="text" id="api-input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx">
+    <div class="modal-err" id="api-err"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeApiKey()">나중에</button>
+      <button class="btn-primary" onclick="saveApiKey()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── 설정 ── */
+  const ADMIN_PW = '1234'; // ← 원하는 비밀번호로 변경하세요
+
+  /* ── 상태 ── */
+  let isAdmin = false;
+  let isEn = false;
+  let editingId = null;
+  let posts = [];
+  let nextId = 1;
+  let openIds = new Set();
+  let deeplKey = '';
+
+  const STORAGE_KEY = 'kimpo-posts-v1';
+  const DEEPL_KEY_STORE = 'kimpo-deepl-key';
+
+  const DEFAULT_POSTS = [
+    {id:1,badge:'notice',date:'2025.05.18',
+     title:{ko:'🔔 2025년 5월 운영 공지',en:'🔔 May 2025 Operations Notice'},
+     content:{ko:'안녕하세요, 김포빨래방입니다.\n\n운영시간이 변경되었습니다.\n\n• 평일: 오전 7시 ~ 오후 10시\n• 주말 및 공휴일: 오전 8시 ~ 오후 9시\n\n명절(설, 추석 당일)은 휴무입니다.',
+              en:'Hello, this is Gimpo Laundromat.\n\nOur operating hours have changed.\n\n• Weekdays: 7:00 AM – 10:00 PM\n• Weekends & Holidays: 8:00 AM – 9:00 PM\n\nWe are closed on Lunar New Year\'s Day and Chuseok Day.'},
+     highlight:null},
+    {id:2,badge:'info',date:'2025.05.01',
+     title:{ko:'🔐 화장실 비밀번호 안내',en:'🔐 Restroom Door Password'},
+     content:{ko:'회원 전용 화장실 비밀번호입니다.\n\n비밀번호는 매월 1일 변경됩니다. 외부인에게 공유하지 말아주세요.',
+              en:'This is the member-only restroom password.\n\nThe password is updated on the 1st of every month. Please do not share it with non-members.'},
+     highlight:{ko:'🔑  5월 비밀번호: 2580#', en:'🔑  May Password: 2580#'}},
+    {id:3,badge:'how',date:'2025.04.10',
+     title:{ko:'📋 세탁기 이용 안내',en:'📋 Washing Machine Guide'},
+     content:{ko:'1. 드럼 안에 세탁물을 넣어주세요.\n2. 세제는 투입구에 1회분만 넣어주세요.\n3. 터치패널에서 코스를 선택하세요.\n4. 카드 또는 현금으로 결제 후 시작 버튼을 눌러주세요.\n5. 세탁 완료 후 반드시 세탁물을 즉시 꺼내주세요.\n\n⚠️ 세탁물 장시간 방치 불가합니다.',
+              en:'1. Place laundry inside the drum.\n2. Add one dose of detergent to the dispenser.\n3. Select a cycle on the touch panel.\n4. Pay by card or cash, then press Start.\n5. Remove laundry immediately after the cycle ends.\n\n⚠️ Items left unattended for long periods cannot be stored.'},
+     highlight:null},
+    {id:4,badge:'how',date:'2025.04.10',
+     title:{ko:'📋 건조기 이용 안내',en:'📋 Dryer Guide'},
+     content:{ko:'1. 건조기 문을 열고 세탁물을 넣어주세요.\n2. 고온 건조 불가 의류는 저온 코스 선택.\n3. 터치패널에서 시간 및 온도를 설정하세요.\n4. 결제 후 시작 버튼을 눌러주세요.\n\n• 기본 요금: 30분 2,000원\n• 추가: 10분당 500원\n\n필터는 사용 전 반드시 청소해 주세요.',
+              en:'1. Open the dryer door and load your laundry.\n2. For delicate items, select the low-heat cycle.\n3. Set time and temperature on the touch panel.\n4. Pay and press Start.\n\n• Base rate: 2,000 KRW / 30 min\n• Additional: 500 KRW per 10 min\n\nPlease clean the lint filter before each use.'},
+     highlight:null},
+  ];
+
+  /* ── 저장소 (localStorage) ── */
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        posts = saved.posts || [];
+        nextId = saved.nextId || posts.length + 1;
+      } else {
+        posts = JSON.parse(JSON.stringify(DEFAULT_POSTS));
+        nextId = 5;
+        saveData();
+      }
+    } catch(e) {
+      posts = JSON.parse(JSON.stringify(DEFAULT_POSTS));
+      nextId = 5;
+    }
+    deeplKey = localStorage.getItem(DEEPL_KEY_STORE) || '';
+    render();
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ posts, nextId }));
+  }
+
+  /* ── DeepL 번역 ── */
+  async function translateDeepL(text) {
+    if (!deeplKey || !text) return '';
+    const isFree = deeplKey.endsWith(':fx');
+    const url = isFree
+      ? 'https://api-free.deepl.com/v2/translate'
+      : 'https://api.deepl.com/v2/translate';
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'DeepL-Auth-Key ' + deeplKey },
+        body: JSON.stringify({ text: [text], source_lang: 'KO', target_lang: 'EN-US' })
+      });
+      const d = await res.json();
+      return d.translations?.[0]?.text || '';
+    } catch(e) { return ''; }
+  }
+
+  async function translatePost(p) {
+    const [titleEn, contentEn] = await Promise.all([
+      translateDeepL(p.title.ko),
+      translateDeepL(p.content.ko)
+    ]);
+    p.title.en = titleEn;
+    p.content.en = contentEn;
+    if (p.highlight?.ko) {
+      p.highlight.en = await translateDeepL(p.highlight.ko);
+    }
+  }
+
+  /* ── 헬퍼 ── */
+  function badgeClass(b) { return b==='notice'?'badge-notice':b==='info'?'badge-info':'badge-how'; }
+  function badgeLabel(b, en) {
+    if (b==='notice') return en ? 'Notice' : '공지';
+    if (b==='info')   return en ? 'Password' : '비밀번호';
+    return en ? 'How to use' : '이용방법';
+  }
+  function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  /* ── 언어 토글 ── */
+  function onLangToggle(checked) {
+    isEn = checked;
+    document.getElementById('lbl-ko').classList.toggle('on', !checked);
+    document.getElementById('lbl-en').classList.toggle('on', checked);
+    render();
+  }
+
+  /* ── 관리자 ── */
+  function onAdminClick() {
+    if (isAdmin) { isAdmin = false; editingId = null; render(); return; }
+    openLoginModal();
+  }
+
+  function openLoginModal() {
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-err').textContent = '';
+    document.getElementById('login-modal').style.display = 'flex';
+    setTimeout(() => document.getElementById('pw-input').focus(), 50);
+  }
+  function closeLogin() { document.getElementById('login-modal').style.display = 'none'; }
+
+  function doLogin() {
+    if (document.getElementById('pw-input').value === ADMIN_PW) {
+      isAdmin = true;
+      closeLogin();
+      if (!deeplKey) { document.getElementById('apikey-modal').style.display = 'flex'; }
+      else render();
+    } else {
+      document.getElementById('pw-err').textContent = '비밀번호가 올바르지 않습니다.';
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-input').focus();
+    }
+  }
+
+  function closeApiKey() { document.getElementById('apikey-modal').style.display = 'none'; render(); }
+
+  function saveApiKey() {
+    const val = document.getElementById('api-input').value.trim();
+    if (!val) { document.getElementById('api-err').textContent = 'API 키를 입력해 주세요.'; return; }
+    deeplKey = val;
+    localStorage.setItem(DEEPL_KEY_STORE, val);
+    closeApiKey();
+  }
+
+  /* ── 작성/수정 패널 ── */
+  function startWrite() { editingId = null; renderWritePanel(); }
+  function startEdit(id) { editingId = id; openIds.delete(id); renderWritePanel(); }
+
+  function renderWritePanel() {
+    const p = editingId ? posts.find(x => x.id === editingId) : null;
+    const hasKey = !!deeplKey;
+    document.getElementById('write-area').innerHTML = `
+      <div class="write-panel">
+        <div class="row-2">
+          <div><label>분류</label>
+            <select id="w-badge">
+              <option value="notice" ${p?.badge==='notice'?'selected':''}>📢 공지</option>
+              <option value="info"   ${p?.badge==='info'  ?'selected':''}>🔐 비밀번호</option>
+              <option value="how"    ${p?.badge==='how'   ?'selected':''}>📋 이용방법</option>
+            </select>
+          </div>
+          <div><label>날짜</label><input type="text" id="w-date" value="${p?.date||today()}"></div>
+        </div>
+        <div class="row"><label>제목</label><input type="text" id="w-title" value="${p?esc(p.title.ko):''}" placeholder="게시글 제목"></div>
+        <div class="row"><label>내용</label><textarea id="w-content" placeholder="내용을 입력하세요.">${p?esc(p.content.ko):''}</textarea></div>
+        <div class="row"><label>강조 문구 <span style="color:var(--text3)">(선택)</span></label>
+          <input type="text" id="w-highlight" value="${p?.highlight?esc(p.highlight.ko):''}" placeholder="예: 🔑 5월 비밀번호: 2580#">
+        </div>
+        ${hasKey
+          ? '<p class="hint ok">✅ 저장 시 DeepL로 자동 영어 번역됩니다.</p>'
+          : '<p class="hint">⚠️ DeepL 키 없음 — 영어 번역이 저장되지 않습니다. <a href="#" onclick="event.preventDefault();document.getElementById(\'apikey-modal\').style.display=\'flex\'">키 입력하기</a></p>'
+        }
+        <div class="panel-btns">
+          <button class="btn-secondary" onclick="cancelWrite()">취소</button>
+          <button class="btn-primary" id="save-btn" onclick="savePost()">${editingId ? '✅ 수정 완료' : '✅ 등록'}</button>
+        </div>
+      </div>`;
+    setTimeout(() => document.getElementById('w-title')?.focus(), 50);
+  }
+
+  function cancelWrite() { document.getElementById('write-area').innerHTML = ''; editingId = null; render(); }
+
+  async function savePost() {
+    const title   = document.getElementById('w-title').value.trim();
+    const content = document.getElementById('w-content').value.trim();
+    if (!title || !content) { alert('제목과 내용을 입력해 주세요.'); return; }
+
+    const btn = document.getElementById('save-btn');
+    btn.textContent = '번역 중...'; btn.disabled = true;
+
+    const badge = document.getElementById('w-badge').value;
+    const date  = document.getElementById('w-date').value.trim();
+    const hl    = document.getElementById('w-highlight').value.trim();
+
+    const newPost = {
+      id: editingId || nextId++,
+      badge, date,
+      title:   { ko: title,   en: '' },
+      content: { ko: content, en: '' },
+      highlight: hl ? { ko: hl, en: '' } : null
+    };
+
+    if (deeplKey) await translatePost(newPost);
+
+    if (editingId) {
+      const idx = posts.findIndex(x => x.id === editingId);
+      if (idx !== -1) posts[idx] = newPost;
+    } else {
+      posts.unshift(newPost);
+    }
+
+    saveData();
+    document.getElementById('write-area').innerHTML = '';
+    editingId = null;
+    render();
+  }
+
+  function deletePost(id) {
+    if (!confirm('이 게시글을 삭제할까요?')) return;
+    posts = posts.filter(x => x.id !== id);
+    openIds.delete(id);
+    saveData();
+    render();
+  }
+
+  function toggleCard(id) {
+    if (openIds.has(id)) openIds.delete(id);
+    else openIds.add(id);
+    render();
+  }
+
+  /* ── 렌더링 ── */
+  function render() {
+    const adminBtn = document.getElementById('admin-btn');
+    document.getElementById('admin-btn-text').textContent = isAdmin ? '관리자 모드' : '관리자';
+    adminBtn.classList.toggle('active', isAdmin);
+
+    const nb = document.getElementById('notice-bar-area');
+    const noWrite = !document.getElementById('write-area').innerHTML;
+    if (isAdmin && noWrite) {
+      const keyChip = deeplKey
+        ? `<span style="font-size:11px;background:var(--green);color:#fff;padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700;">DeepL 연동</span>`
+        : `<a href="#" style="font-size:12px;color:var(--green);margin-left:6px;" onclick="event.preventDefault();document.getElementById('apikey-modal').style.display='flex'">DeepL 키 설정</a>`;
+      nb.innerHTML = `<div class="notice-bar">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span>관리자 모드${keyChip}</span>
+        <button class="new-post-btn" onclick="startWrite()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          새 글 작성
+        </button>
+      </div>`;
+    } else { nb.innerHTML = ''; }
+
+    const list = document.getElementById('post-list');
+    list.innerHTML = '';
+    if (!posts.length) {
+      list.innerHTML = '<div class="empty-state">등록된 게시글이 없습니다.</div>';
+      return;
+    }
+
+    posts.forEach(p => {
+      const isOpen = openIds.has(p.id);
+      const card = document.createElement('div');
+      card.className = 'post-card' + (isOpen ? ' open' : '');
+
+      const adminBtns = isAdmin ? `
+        <div class="post-actions" onclick="event.stopPropagation()">
+          <button class="act-btn" onclick="startEdit(${p.id})">
+            <svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            수정
+          </button>
+          <button class="act-btn del" onclick="deletePost(${p.id})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            삭제
+          </button>
+        </div>` : '';
+
+      const titleDisp = isEn && p.title.en ? p.title.en : p.title.ko;
+      const hlKo = p.highlight ? `<div class="highlight-box">${p.highlight.ko}</div>` : '';
+      let bodyEnHtml = '';
+      if (isEn) {
+        if (!p.content.en) {
+          bodyEnHtml = `<div class="body-en"><span class="no-trans">⚠️ 영어 번역이 없습니다. 관리자가 글을 수정하면 DeepL 번역이 저장됩니다.</span></div>`;
+        } else {
+          const hlEn = p.highlight?.en ? `<div class="highlight-box en-hl">${p.highlight.en}</div>` : '';
+          bodyEnHtml = `<div class="body-en"><span class="en-label">EN</span>\n${p.content.en}${hlEn}</div>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="post-head" onclick="toggleCard(${p.id})">
+          <span class="badge ${badgeClass(p.badge)}">${badgeLabel(p.badge, isEn)}</span>
+          <div class="post-title-wrap">
+            <div class="post-title">${titleDisp}</div>
+            <div class="post-date">${p.date}</div>
+          </div>
+          ${adminBtns}
+          <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="post-body">
+          <div class="body-ko">${p.content.ko}</div>${hlKo}${bodyEnHtml}
+        </div>`;
+      list.appendChild(card);
+    });
+  }
+
+  loadData();
+</script>
+</body>
+</html>
